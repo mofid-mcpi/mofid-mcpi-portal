@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light" data-font="dana" data-density="comfortable">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="سامانه مدیریت OKR، اسپرینت، بک‌لاگ و گزارشات تیم بک‌آفیس MCPI کارگزاری مفید" />
+  <meta name="theme-color" content="#087f80" />
+  <title>سامانه OKR و مدیریت محصول MCPI | کارگزاری مفید</title>
+
+  <!-- Persian Fonts: Dana, B Yekan, and Vazirmatn fallback -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/font-store/font-yekan@master/css/yekan.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/shahab-s/dana-font@main/dana.css" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Chart.js & SheetJS (XLSX) for Analytics and Excel Import/Export -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- App Data & Logic -->
+  <script defer src="seed-data.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- =========================================================
+       LOGIN / ENTRY PORTAL (Inspired by mofid-academy & ppmp)
+       ========================================================= -->
+  <div id="authView" class="auth-shell">
+    <div class="auth-bg-halo"></div>
+    <main class="auth-container">
+      <!-- Intro Hero (Mofid Academy Style) -->
+      <section class="auth-hero">
+        <div class="auth-brand-row">
+          <div class="mofid-logo-box" aria-hidden="true">
+            <svg class="mofid-logo-svg" viewBox="0 0 36 52" fill="currentColor">
+              <path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="auth-kicker">گروه مالی مفید · بک‌آفیس کارگزاری</span>
+            <h1 id="authBrandTitle">سامانه مدیریت OKR و محصول MCPI</h1>
+          </div>
+        </div>
+        <p class="auth-lead">
+          فضای یکپارچه پایش اهداف فصلی (OKR)، مدیریت اسپرینت و بک‌لاگ، مستندسازی تیمی، ثبت جلسات دیلی استندآپ و گزارش‌گیری تحلیلی تیم MCPI.
+        </p>
+
+        <div class="auth-module-preview">
+          <div class="preview-card">
+            <span class="preview-num">۰۱ / OKR</span>
+            <strong>پایش اهداف و نتایج کلیدی</strong>
+            <small>اتصال هوشمند به گوگل شیت به تفکیک سال و فصل</small>
+          </div>
+          <div class="preview-card">
+            <span class="preview-num">۰۲ / SPRINT</span>
+            <strong>برد اسپرینت و بک‌لاگ</strong>
+            <small>ثبت پیشرفت، کامنت، فیدبک مدیر و اولویت‌بندی</small>
+          </div>
+          <div class="preview-card">
+            <span class="preview-num">۰۳ / DOCS &amp; REPORT</span>
+            <strong>داکیومنت و گزارشات گرافی</strong>
+            <small>خروجی اکسل، PDF استاندارد و HTML کامل</small>
+          </div>
+        </div>
+
+        <div class="auth-toolbar-mini">
+          <button type="button" class="btn-ghost btn-sm" id="authThemeToggle">
+            <span class="icon-inline">🌓</span> تغییر تم (روشن/تاریک)
+          </button>
+          <button type="button" class="btn-ghost btn-sm" id="authFontToggle">
+            <span class="icon-inline">🔤</span> فونت: <strong id="authFontLabel">دانا (Dana)</strong>
+          </button>
+        </div>
+      </section>
+
+      <!-- Login / Password Change / Recovery Card (PPMP Glass Style) -->
+      <section class="auth-card glass-panel">
+        <div class="mofid-top-stripe"></div>
+
+        <!-- Step 1: Login Form -->
+        <div id="loginBox">
+          <div class="auth-card-head">
+            <span class="badge-pill badge-teal">ورود به پنل مدیریت و تیم</span>
+            <h2>خوش آمدید</h2>
+            <p>با نام کاربری سازمانی خود وارد شوید</p>
+          </div>
+
+          <form id="loginForm" class="stack-md" autocomplete="off">
+            <div class="field">
+              <label for="loginUsername">نام کاربری</label>
+              <input id="loginUsername" type="text" dir="ltr" placeholder="M.Haeri یا A.SadatMansouri" required />
+            </div>
+
+            <div class="field">
+              <label for="loginPassword">رمز عبور</label>
+              <div class="input-with-btn">
+                <input id="loginPassword" type="password" dir="ltr" placeholder="••••••••" required />
+                <button type="button" class="btn-icon-inline" id="toggleLoginPass" title="نمایش/مخفی رمز">👁️</button>
+              </div>
+            </div>
+
+            <div id="loginError" class="alert-box alert-danger hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-full">ورود به سامانه ←</button>
+
+            <div class="auth-links">
+              <button type="button" class="link-btn" id="openRecoveryBtn">فراموشی رمز عبور؟ (بازیابی با ایمیل سازمانی)</button>
+            </div>
+          </form>
+
+          <div class="quick-users-hint">
+            <span class="hint-title">دسترسی سریع نام‌های کاربری مجاز:</span>
+            <div class="quick-chips" id="quickUserChips"></div>
+          </div>
+        </div>
+
+        <!-- Step 2: Forced Password Change on First Login -->
+        <div id="forceChangeBox" class="hidden">
+          <div class="auth-card-head">
+            <span class="badge-pill badge-warn">ورود اول · الزام امنیتی</span>
+            <h2>تغییر رمز عبور</h2>
+            <p id="forceChangeGreeting">برای ادامه کار، لطفاً رمز عبور اختصاصی جدید تعیین کنید.</p>
+          </div>
+
+          <form id="forceChangeForm" class="stack-md">
+            <div class="field">
+              <label for="newPass1">رمز عبور جدید (حداقل ۶ کاراکتر)</label>
+              <input id="newPass1" type="password" dir="ltr" minlength="6" required />
+            </div>
+            <div class="field">
+              <label for="newPass2">تکرار رمز عبور جدید</label>
+              <input id="newPass2" type="password" dir="ltr" minlength="6" required />
+            </div>
+            <div id="forceChangeError" class="alert-box alert-danger hidden"></div>
+            <button type="submit" class="btn btn-primary btn-full">ثبت رمز جدید و ورود به پنل</button>
+            <button type="button" class="btn btn-ghost btn-full" id="cancelForceChangeBtn">بازگشت به صفحه ورود</button>
+          </form>
+        </div>
+
+        <!-- Step 3: Password Recovery (@emofid.com -> haerymehdi@gmail.com) -->
+        <div id="recoveryBox" class="hidden">
+          <div class="auth-card-head">
+            <span class="badge-pill badge-info">بازیابی رمز عبور</span>
+            <h2>بازیابی با ایمیل سازمانی</h2>
+            <p>فرایند بازیابی فقط با ایمیل سازمانی <code>@emofid.com</code> انجام می‌شود و به مرکز بازیابی (<code>haerymehdi@gmail.com</code>) ارسال می‌گردد.</p>
+          </div>
+
+          <form id="recoveryForm" class="stack-md">
+            <div class="field">
+              <label for="recoveryUsername">نام کاربری</label>
+              <input id="recoveryUsername" type="text" dir="ltr" placeholder="A.SadatMansouri" required />
+            </div>
+            <div class="field">
+              <label for="recoveryEmail">ایمیل سازمانی (@emofid.com)</label>
+              <input id="recoveryEmail" type="email" dir="ltr" placeholder="A.SadatMansouri@emofid.com" required />
+            </div>
+            <div id="recoveryMessage" class="alert-box hidden"></div>
+            <button type="submit" class="btn btn-primary btn-full">ارسال درخواست بازیابی رمز</button>
+            <button type="button" class="btn btn-ghost btn-full" id="backToLoginBtn">بازگشت به ورود</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL (Admin & Member Workspace)
+       ========================================================= -->
+  <div id="appShell" class="app-shell hidden">
+    <!-- Mobile Drawer Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-brand">
+          <div class="mofid-logo-box sm" id="headerLogoWrap">
+            <svg class="mofid-logo-svg" viewBox="0 0 36 52" fill="currentColor">
+              <path d="M16 22 3 13a4 4 0 0 1 5-6l10 7L28 7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 26a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Zm0 13L3 39a4 4 0 0 1 5-6l10 7 10-7a4 4 0 0 1 5 6l-13 9a4 4 0 0 1-4 0Z"/>
+            </svg>
+          </div>
+          <div class="sidebar-brand-text">
+            <strong id="sidebarSiteTitle">پنل OKR مفید</strong>
+            <span id="sidebarSiteSubtitle">تیم بک‌آفیس MCPI</span>
+          </div>
+        </div>
+        <button type="button" class="btn-icon mobile-only" id="closeSidebarBtn" aria-label="بستن منو">✕</button>
+      </div>
+
+      <!-- Current User Profile Box -->
+      <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">MH</div>
+        <div class="user-meta">
+          <strong id="userDisplayName">مهدی حائری</strong>
+          <span id="userRoleBadge" class="role-tag">مالک محصول · مدیر کل</span>
+        </div>
+      </div>
+
+      <!-- Admin Impersonation / View-As Switcher -->
+      <div id="adminViewAsBox" class="admin-view-as hidden">
+        <label for="viewAsSelect">مشاهده با نمای کاربر:</label>
+        <select id="viewAsSelect"></select>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="sidebar-nav" aria-label="منوی اصلی">
+        <button type="button" class="nav-item active" data-view="dashboard">
+          <span class="nav-ico">📊</span>
+          <span>داشبورد و گزارشات گرافی</span>
+        </button>
+        <button type="button" class="nav-item" data-view="okr">
+          <span class="nav-ico">🎯</span>
+          <span>مدیریت OKR ها</span>
+          <span class="nav-badge hidden" id="unassignedNavBadge">★</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sprints">
+          <span class="nav-ico">⚡</span>
+          <span>اسپرینت و بک‌لاگ (Jira)</span>
+        </button>
+        <button type="button" class="nav-item" data-view="documents">
+          <span class="nav-ico">📚</span>
+          <span>داکیومنت‌ها</span>
+        </button>
+        <button type="button" class="nav-item" data-view="standups">
+          <span class="nav-ico">📅</span>
+          <span>جلسات دیلی استندآپ</span>
+        </button>
+        <button type="button" class="nav-item" data-view="requests">
+          <span class="nav-ico">💬</span>
+          <span>درخواست‌ها و گپ و گفت</span>
+          <span class="nav-badge hidden" id="requestsNavBadge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="reports">
+          <span class="nav-ico">📤</span>
+          <span>گزارش‌گیری و خروجی</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-ico">⚙️</span>
+          <span>تنظیمات و گوگل شیت</span>
+        </button>
+      </nav>
+
+      <!-- Quick Action for Members: Chat / 1-on-1 Request -->
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-accent btn-full btn-sm" id="quickChatRequestBtn">
+          ☕ درخواست گپ و گفت با مالک محصول
+        </button>
+        <button type="button" class="btn btn-ghost btn-full btn-sm" id="logoutBtn">
+          🚪 خروج از حساب
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="main-column">
+      <!-- Top Header -->
+      <header id="appHeader" class="app-header">
+        <div class="header-right">
+          <button type="button" class="btn-icon mobile-only" id="openSidebarBtn" aria-label="باز کردن منو">☰</button>
+          <div>
+            <div class="header-title-row">
+              <h1 id="pageTitle">داشبورد و گزارشات گرافی</h1>
+              <span id="headerBadgeText" class="badge-pill badge-teal">MCPI Backoffice</span>
+            </div>
+            <p id="pageSubtitle" class="header-sub">نمای جامع اهداف فصلی، اسپرینت‌ها و درصد پیشرفت تیم</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="syncSheetHeaderBtn" title="خواندن آخرین اطلاعات از گوگل شیت">
+            🔄 همگام‌سازی شیت
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="quickExportHeaderBtn" title="خروجی اکسل، PDF و HTML">
+            📥 خروجی
+          </button>
+          <button type="button" class="btn-icon" id="themeToggleBtn" title="تغییر تم روشن / دارک مود">🌓</button>
+          <button type="button" class="btn-icon" id="quickSettingsBtn" title="تنظیمات سریع ظاهر و فونت">🎨</button>
+        </div>
+      </header>
+
+      <!-- Global Filter Bar (Shown on Dashboard, OKR, Sprints, Reports) -->
+      <section id="globalFilterBar" class="filter-bar glass-panel">
+        <div class="filter-group">
+          <label for="filterYear">سال:</label>
+          <select id="filterYear"></select>
+        </div>
+        <div class="filter-group">
+          <label for="filterQuarter">فصل (Quarter):</label>
+          <select id="filterQuarter"></select>
+        </div>
+        <div class="filter-group" id="filterOwnerWrap">
+          <label for="filterOwner">مسئول (Owner):</label>
+          <select id="filterOwner"></select>
+        </div>
+        <div class="filter-group">
+          <label for="filterGrandObj">حوزه هدف:</label>
+          <select id="filterGrandObj"></select>
+        </div>
+        <div class="filter-group">
+          <label for="filterStatus">وضعیت:</label>
+          <select id="filterStatus">
+            <option value="all">همه وضعیت‌ها</option>
+            <option value="in_progress">در حال انجام</option>
+            <option value="done">انجام شده</option>
+            <option value="not_done">وقت نشد</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterPriority">اولویت:</label>
+          <select id="filterPriority">
+            <option value="all">همه اولویت‌ها</option>
+            <option value="critical">بحرانی (خیلی بالا)</option>
+            <option value="high">بالا</option>
+            <option value="medium">متوسط</option>
+            <option value="low">پایین</option>
+          </select>
+        </div>
+        <div class="filter-group filter-search">
+          <label for="filterSearch">جستجو:</label>
+          <input id="filterSearch" type="search" placeholder="عنوان هدف، شرح، یادداشت..." />
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetFiltersBtn">پاک کردن فیلتر</button>
+      </section>
+
+      <!-- Admin Unassigned Tasks Alert Banner -->
+      <div id="unassignedBanner" class="unassigned-banner hidden">
+        <div class="unassigned-banner-text">
+          <span class="star-pulse">★</span>
+          <span id="unassignedBannerMsg">تعدادی هدف یا تسک بدون مسئول (Owner) ثبت شده‌اند. لطفاً مسئول مشخص کنید یا برای کل تیم منتشر نمایید.</span>
+        </div>
+        <button type="button" class="btn btn-warn btn-sm" id="showUnassignedBtn">مشاهده موارد ستاره‌دار ★</button>
+      </div>
+
+      <!-- Dynamic View Container -->
+      <main id="appMain" class="app-main">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="charts-grid" id="dashboardChartsWrap">
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>توزیع وضعیت اهداف و تسک‌ها</h3>
+                <span class="muted-text" id="chartStatusSub">تفکیک انجام شده، در حال انجام و وقت نشد</span>
+              </div>
+              <div class="chart-box"><canvas id="statusDonutChart"></canvas></div>
+            </article>
+
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>درصد پیشرفت به تفکیک حوزه هدف</h3>
+                <span class="muted-text">میانگین پیشرفت در هر Grand Objective</span>
+              </div>
+              <div class="chart-box"><canvas id="grandObjBarChart"></canvas></div>
+            </article>
+
+            <article class="panel glass-panel chart-wide" id="teamComparePanel">
+              <div class="panel-head">
+                <h3>مقایسه عملکرد و پیشرفت اعضای تیم</h3>
+                <span class="muted-text">نمای مدیریتی: OKR ها، اسپرینت‌های فعال و بک‌لاگ</span>
+              </div>
+              <div class="chart-box"><canvas id="ownerCompareChart"></canvas></div>
+            </article>
+          </div>
+
+          <!-- Individual Per-Member Breakdown (Admin sees all; Member sees own detailed card) -->
+          <section class="section-block" id="memberBreakdownSection">
+            <div class="section-head">
+              <div>
+                <h2 id="breakdownTitle">گزارش تفکیکی فرد به فرد تیم</h2>
+                <p class="muted-text">وضعیت بک‌لاگ حال حاضر، اسپرینت‌های دوره، وضعیت انجام کارها و درصد پیشرفت</p>
+              </div>
+            </div>
+            <div class="member-cards-grid" id="memberBreakdownGrid"></div>
+          </section>
+
+          <!-- Priority Queue Snapshot -->
+          <section class="section-block">
+            <div class="section-head">
+              <div>
+                <h2>تسک‌ها و اهداف به ترتیب اولویت (بالا تا پایین)</h2>
+                <p class="muted-text">سورت خودکار بر اساس اولویت و وضعیت</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-goto="okr">مشاهده همه OKR ها ←</button>
+            </div>
+            <div id="prioritySnapshotList" class="priority-list"></div>
+          </section>
+        </section>
+
+        <!-- VIEW 2: OKR MANAGEMENT -->
+        <section id="view-okr" class="view-section hidden">
+          <div class="view-toolbar">
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-primary admin-only" id="addOkrBtn">＋ افزودن OKR جدید</button>
+              <button type="button" class="btn btn-outline admin-only" id="addQuarterBtn">＋ تعریف فصل / سال جدید</button>
+              <label class="btn btn-outline file-btn" title="بارگذاری فایل اکسل OKR-MCPI.xlsx">
+                📂 ایمپورت اکسل (.xlsx)
+                <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" hidden />
+              </label>
+            </div>
+            <div class="toolbar-left">
+              <div class="segmented-control" id="okrDisplayToggle">
+                <button type="button" class="seg-btn active" data-mode="cards">کارت</button>
+                <button type="button" class="seg-btn" data-mode="table">جدول کامل</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sheet Sync Status Strip -->
+          <div class="sync-strip glass-panel">
+            <div>
+              <strong>منبع گوگل شیت:</strong>
+              <a id="sheetExternalLink" href="https://docs.google.com/spreadsheets/d/18lJq3J92_fOx9oVhNaOUSzlxxblbXeOB9hUVKobXJX8/edit?gid=1584316438#gid=1584316438" target="_blank" rel="noopener">باز کردن شیت اصلی ↗</a>
+              <span class="sep">|</span>
+              <span id="lastSyncInfo">داده‌های اولیه بارگذاری شده از OKR-MCPI.xlsx</span>
+            </div>
+            <div class="sync-strip-actions">
+              <span id="okrCountBadge" class="badge-pill badge-teal">0 هدف</span>
+            </div>
+          </div>
+
+          <div id="okrContainer"></div>
+        </section>
+
+        <!-- VIEW 3: SPRINTS & BACKLOG (JIRA STYLE) -->
+        <section id="view-sprints" class="view-section hidden">
+          <div class="view-toolbar">
+            <div class="toolbar-right">
+              <select id="activeSprintSelect" class="select-lg" aria-label="انتخاب اسپرینت"></select>
+              <button type="button" class="btn btn-primary admin-only" id="addSprintBtn">＋ تعریف اسپرینت جدید</button>
+              <button type="button" class="btn btn-accent admin-only" id="addTaskBtn">＋ تسک / بک‌لاگ جدید</button>
+            </div>
+            <div class="toolbar-left">
+              <div class="segmented-control" id="sprintViewToggle">
+                <button type="button" class="seg-btn active" data-mode="board">برد کانبان (Jira)</button>
+                <button type="button" class="seg-btn" data-mode="backlog">لیست بک‌لاگ</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="sprintMetaBanner" class="panel glass-panel sprint-meta-banner"></div>
+
+          <!-- Kanban Board -->
+          <div id="kanbanBoard" class="kanban-grid"></div>
+
+          <!-- Backlog List View -->
+          <div id="backlogListView" class="hidden"></div>
+        </section>
+
+        <!-- VIEW 4: DOCUMENTS -->
+        <section id="view-documents" class="view-section hidden">
+          <div class="view-toolbar">
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-primary admin-only" id="addDocBtn">＋ ثبت داکیومنت جدید</button>
+            </div>
+            <div class="toolbar-left">
+              <input id="docSearchInput" type="search" class="input-sm" placeholder="جستجو در داکیومنت‌ها..." />
+            </div>
+          </div>
+          <div id="documentsGrid" class="docs-grid"></div>
+        </section>
+
+        <!-- VIEW 5: DAILY STANDUPS -->
+        <section id="view-standups" class="view-section hidden">
+          <div class="view-toolbar">
+            <div class="toolbar-right">
+              <button type="button" class="btn btn-primary admin-only" id="addStandupBtn">＋ ثبت جلسه دیلی استندآپ و ارسال ایمیل</button>
+            </div>
+            <div class="toolbar-left">
+              <span class="muted-text">ایمیل‌های سازمانی تیم به‌صورت خودکار انتخاب و ارسال می‌شوند</span>
+            </div>
+          </div>
+          <div id="standupsList" class="stack-md"></div>
+        </section>
+
+        <!-- VIEW 6: REQUESTS & 1-ON-1 CHAT WITH PO -->
+        <section id="view-requests" class="view-section hidden">
+          <div class="requests-layout">
+            <!-- Member Forms -->
+            <div class="panel glass-panel">
+              <div class="panel-head">
+                <h3>ارسال درخواست به مالک محصول (m.haeri@emofid.com)</h3>
+                <span class="badge-pill badge-teal">ارتباط مستقیم</span>
+              </div>
+
+              <div class="request-quick-cards">
+                <button type="button" class="req-quick-card" id="presetChatMeetingBtn">
+                  <span class="req-ico">☕</span>
+                  <div>
+                    <strong>درخواست گپ و گفت / جلسه</strong>
+                    <small>موضوع خودکار: «درخواست گپ و گفت»</small>
+                  </div>
+                </button>
+                <button type="button" class="req-quick-card" id="presetGeneralReqBtn">
+                  <span class="req-ico">📩</span>
+                  <div>
+                    <strong>درخواست عمومی / پشتیبانی تسک</strong>
+                    <small>ارسال مستقیم به ایمیل مالک محصول</small>
+                  </div>
+                </button>
+              </div>
+
+              <form id="poRequestForm" class="stack-md">
+                <input type="hidden" id="reqTypeInput" value="general" />
+                <div class="field">
+                  <label for="reqSubjectInput">موضوع (Subject)</label>
+                  <input id="reqSubjectInput" type="text" placeholder="مثلاً: درخواست بررسی اولویت اسپرینت" required />
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="reqPreferredDate">تاریخ پیشنهادی (اختیاری)</label>
+                    <input id="reqPreferredDate" type="text" placeholder="مثلاً: 1405/09/20" />
+                  </div>
+                  <div class="field">
+                    <label for="reqPreferredTime">ساعت پیشنهادی (اختیاری)</label>
+                    <input id="reqPreferredTime" type="text" placeholder="مثلاً: 11:00" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="reqBodyInput">شرح درخواست</label>
+                  <textarea id="reqBodyInput" rows="4" placeholder="توضیحات خود را بنویسید..." required></textarea>
+                </div>
+                <div class="form-actions-row">
+                  <button type="submit" class="btn btn-primary">ثبت و ارسال ایمیل به m.haeri@emofid.com</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Requests Inbox / History -->
+            <div class="panel glass-panel">
+              <div class="panel-head">
+                <h3 id="requestsInboxTitle">صندوق درخواست‌ها و جلسات گپ و گفت</h3>
+                <span class="badge-pill badge-info" id="requestsCountLabel">0 مورد</span>
+              </div>
+              <div id="requestsList" class="stack-sm"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: REPORTS & EXPORTS -->
+        <section id="view-reports" class="view-section hidden">
+          <div class="exports-grid">
+            <article class="panel glass-panel export-card">
+              <div class="export-ico">📗</div>
+              <h3>خروجی اکسل (قالب OKR-MCPI)</h3>
+              <p>خروجی فایل <code>.xlsx</code> مطابق تمپلیت استاندارد <strong>OKR-MCPI.xlsx</strong> به همراه شیت کامل وضعیت‌ها، درصد پیشرفت، یادداشت‌ها و گزارش اسپرینت‌ها.</p>
+              <div class="stack-sm">
+                <button type="button" class="btn btn-primary btn-full" id="exportExcelTemplateBtn">دانلود اکسل (قالب OKR-MCPI + وضعیت)</button>
+                <button type="button" class="btn btn-outline btn-full" id="exportExcelGoogleFormatBtn">دانلود اکسل (قالب دقیق شیت گوگل)</button>
+              </div>
+            </article>
+
+            <article class="panel glass-panel export-card">
+              <div class="export-ico">📕</div>
+              <h3>خروجی PDF استاندارد (بدون بهم‌ریختگی)</h3>
+              <p>چیدمان افقی (A4 Landscape) با عرض ستون‌های تثبیت‌شده، حفظ فونت فارسی، نمودارها و تفکیک کامل هر فرد بدون بریدگی جدول.</p>
+              <div class="checkbox-stack">
+                <label><input type="checkbox" id="pdfIncludeSummary" checked /> خلاصه آماری و درصد پیشرفت</label>
+                <label><input type="checkbox" id="pdfIncludeOkrs" checked /> جدول کامل OKR ها</label>
+                <label><input type="checkbox" id="pdfIncludeSprints" checked /> گزارش اسپرینت‌ها و بک‌لاگ</label>
+                <label><input type="checkbox" id="pdfIncludeMembers" checked /> گزارش تفکیکی فرد به فرد</label>
+              </div>
+              <button type="button" class="btn btn-primary btn-full" id="exportPdfBtn">ساخت و ذخیره PDF چاپی</button>
+            </article>
+
+            <article class="panel glass-panel export-card">
+              <div class="export-ico">🌐</div>
+              <h3>خروجی HTML کامل (با تمام تغییرات)</h3>
+              <p>تولید یک فایل HTML مستقل شامل تمام تغییرات، کامنت‌ها، فیدبک‌ها، اسپرینت‌ها، تنظیمات ظاهر، دارک مود و فونت انتخابی شما (قابل باز شدن آفلاین).</p>
+              <button type="button" class="btn btn-accent btn-full" id="exportHtmlBtn">دانلود فایل HTML کامل سامانه</button>
+            </article>
+          </div>
+
+          <!-- Printable Preview Table -->
+          <section class="panel glass-panel">
+            <div class="panel-head">
+              <h3>پیش‌نمایش جدول گزارش فعلی (مطابق فیلترهای فعال)</h3>
+              <span class="muted-text" id="reportPreviewMeta"></span>
+            </div>
+            <div class="table-wrap" id="reportPreviewTableWrap"></div>
+          </section>
+        </section>
+
+        <!-- VIEW 8: SETTINGS & GOOGLE SHEET CONFIG -->
+        <section id="view-settings" class="view-section hidden">
+          <div class="settings-grid">
+            <!-- Appearance & Fonts -->
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>ظاهر، دارک مود و فونت</h3>
+                <span class="badge-pill badge-teal">شخصی‌سازی کامل</span>
+              </div>
+              <div class="stack-md">
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="setTheme">تم رنگی</label>
+                    <select id="setTheme">
+                      <option value="light">حالت روشن (Mofid Mint)</option>
+                      <option value="dark">حالت تاریک (Dark Mode)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="setFont">فونت سامانه</label>
+                    <select id="setFont">
+                      <option value="dana">فونت دانا (Dana)</option>
+                      <option value="byekan">فونت بی یکان (B Yekan)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="setAccentColor">رنگ اصلی برند</label>
+                    <div class="color-row">
+                      <input id="setAccentColor" type="color" value="#087f80" />
+                      <div class="color-presets">
+                        <button type="button" class="swatch" data-color="#087f80" style="background:#087f80" title="سبز-آبی مفید"></button>
+                        <button type="button" class="swatch" data-color="#0f7c72" style="background:#0f7c72" title="زمردی مفید"></button>
+                        <button type="button" class="swatch" data-color="#063e55" style="background:#063e55" title="سرمه‌ای مفید"></button>
+                        <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" title="آبی کلاسیک"></button>
+                        <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" title="بنفش مدرن"></button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="setFontSize">اندازه فونت (<span id="fontSizeVal">14</span>px)</label>
+                    <input id="setFontSize" type="range" min="12" max="17" step="1" value="14" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="setRadius">انحنای کارت‌ها (<span id="radiusVal">16</span>px)</label>
+                    <input id="setRadius" type="range" min="6" max="26" step="2" value="16" />
+                  </div>
+                  <div class="field">
+                    <label for="setDensity">تراکم چیدمان بادی</label>
+                    <select id="setDensity">
+                      <option value="comfortable">راحت و استاندارد</option>
+                      <option value="compact">فشرده (نمایش دیتای بیشتر)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="toggle-list">
+                  <label class="switch-row"><input type="checkbox" id="setGlassEffect" checked /> فعال‌سازی افکت شیشه‌ای و نورپردازی کارت‌ها (الهام از PPMP)</label>
+                  <label class="switch-row"><input type="checkbox" id="setShowLogo" checked /> نمایش لوگوی کارگزاری مفید در هدر/سایدبار</label>
+                  <label class="switch-row"><input type="checkbox" id="setStickyHeader" checked /> ثابت ماندن هدر هنگام اسکرول</label>
+                  <label class="switch-row"><input type="checkbox" id="setShowCharts" checked /> نمایش نمودارهای گرافی در داشبورد</label>
+                  <label class="switch-row"><input type="checkbox" id="setShowFooter" checked /> نمایش فوتر در پایین صفحه</label>
+                </div>
+              </div>
+            </article>
+
+            <!-- Header, Body & Footer Content Customization -->
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>تنظیمات هدر، بادی و فوتر</h3>
+                <span class="muted-text">تغییرات زنده اعمال می‌شوند</span>
+              </div>
+              <div class="stack-md">
+                <div class="field">
+                  <label for="setSiteTitle">عنوان اصلی سامانه (هدر و سایدبار)</label>
+                  <input id="setSiteTitle" type="text" />
+                </div>
+                <div class="field">
+                  <label for="setSiteSubtitle">زیرعنوان هدر</label>
+                  <input id="setSiteSubtitle" type="text" />
+                </div>
+                <div class="field">
+                  <label for="setHeaderBadge">متن نشان (Badge) هدر</label>
+                  <input id="setHeaderBadge" type="text" />
+                </div>
+                <div class="field">
+                  <label for="setHeaderBg">رنگ پس‌زمینه سفارشی هدر (خالی = پیش‌فرض تم)</label>
+                  <div class="input-with-btn">
+                    <input id="setHeaderBg" type="text" dir="ltr" placeholder="مثلاً #f2faf5 یا خالی" />
+                    <button type="button" class="btn btn-ghost btn-sm" id="clearHeaderBgBtn">پاک</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="setFooterText">متن فوتر</label>
+                  <input id="setFooterText" type="text" />
+                </div>
+                <div class="field">
+                  <label for="setFooterCopy">متن کپی‌رایت / واحد سازمانی فوتر</label>
+                  <input id="setFooterCopy" type="text" />
+                </div>
+                <button type="button" class="btn btn-primary" id="saveAppearanceBtn">ذخیره تنظیمات ظاهری</button>
+              </div>
+            </article>
+
+            <!-- Google Sheet & Apps Script Integration -->
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>اتصال به گوگل شیت و ایمیل خودکار</h3>
+                <span class="badge-pill badge-info">Sync Engine</span>
+              </div>
+              <div class="stack-md">
+                <div class="field">
+                  <label for="setSheetId">شناسه گوگل شیت (Spreadsheet ID)</label>
+                  <input id="setSheetId" type="text" dir="ltr" />
+                </div>
+                <div class="field">
+                  <label for="setSheetTabs">نام زیرشیت‌ها (با ویرگول جدا کنید — مثلاً Q4 - 05, Q3 - 05)</label>
+                  <input id="setSheetTabs" type="text" dir="ltr" />
+                  <small class="muted-text">تشخیص هوشمند سال و فصل: مثال <code>Q4 - 05</code> ← فصل ۴ سال ۱۴۰۵</small>
+                </div>
+                <div class="field">
+                  <label for="setColumnMap">نگاشت ستون‌های شیت (Grand, Title, Desc, Base, Target, Owner, InProg, Done, NotDone, Note)</label>
+                  <input id="setColumnMap" type="text" dir="ltr" />
+                  <small class="muted-text">پیش‌فرض شما: <code>B,D,E,F,G,H,I,J,K,M</code></small>
+                </div>
+                <div class="field">
+                  <label for="setAppsScriptUrl">آدرس Google Apps Script Web App (اختیاری — برای همگام‌سازی دوطرفه و ایمیل خودکار)</label>
+                  <input id="setAppsScriptUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" id="saveSheetSettingsBtn">ذخیره و همگام‌سازی شیت</button>
+                  <button type="button" class="btn btn-outline" id="testAppsScriptBtn">تست اتصال Apps Script</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- User & Password Management + Backup -->
+            <article class="panel glass-panel">
+              <div class="panel-head">
+                <h3>مدیریت کاربران، امنیت و پشتیبان‌گیری</h3>
+                <span class="badge-pill badge-warn">حساب کاربری</span>
+              </div>
+              <div class="stack-md">
+                <div class="sub-box">
+                  <h4>تغییر رمز عبور حساب فعلی</h4>
+                  <div class="grid-2">
+                    <input id="selfNewPass1" type="password" dir="ltr" placeholder="رمز جدید (حداقل ۶ کاراکتر)" />
+                    <input id="selfNewPass2" type="password" dir="ltr" placeholder="تکرار رمز جدید" />
+                  </div>
+                  <button type="button" class="btn btn-outline btn-sm" id="selfChangePassBtn">به‌روزرسانی رمز عبور من</button>
+                </div>
+
+                <div id="adminUsersSection" class="sub-box admin-only">
+                  <h4>مدیریت کاربران و نگاشت Owner (مخصوص مدیر M.Haeri)</h4>
+                  <div id="usersManagementList" class="stack-sm"></div>
+                </div>
+
+                <div class="sub-box">
+                  <h4>پشتیبان‌گیری و بازیابی کل داده‌ها (JSON)</h4>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-outline btn-sm" id="exportJsonBackupBtn">دانلود بکاپ JSON</button>
+                    <label class="btn btn-outline btn-sm file-btn">
+                      بازیابی بکاپ JSON
+                      <input type="file" id="importJsonBackupInput" accept=".json" hidden />
+                    </label>
+                    <button type="button" class="btn btn-danger-outline btn-sm admin-only" id="resetDemoDataBtn">بازنشانی داده‌های پیش‌فرض</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <!-- Customizable Footer -->
+      <footer id="appFooter" class="app-footer">
+        <span id="footerMainText">سامانه مدیریت OKR و اسپرینت تیم بک‌آفیس MCPI — کارگزاری مفید</span>
+        <span id="footerCopyText">واحد محصول بک‌آفیس · مالک محصول: M.Haeri</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PRINT / PDF CONTAINER (Hidden on screen, clean Landscape on print)
+       ========================================================= -->
+  <div id="printReportRoot" class="print-only"></div>
+
+  <!-- =========================================================
+       UNIVERSAL MODAL DIALOG
+       ========================================================= -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modalDialog" class="modal-dialog glass-panel">
+      <div class="modal-head">
+        <h3 id="modalTitle">عنوان</h3>
+        <button type="button" class="btn-icon" id="modalCloseBtn" aria-label="بستن">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+</body>
+</html>
